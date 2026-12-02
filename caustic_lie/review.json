@@ -1,0 +1,101 @@
+{
+  "title": "Caústicas fuertes · botella acostada",
+  "subtitle": "Botella entera con etiqueta · 900 × 1200 · 96 spp · AgX Medium High Contrast",
+  "focus": "La botella comparte el cuadro con la cáustica: Reblend abre un abanico de luz sobre la tela del fondo y estrías sobre el piso; Cycles deja el fondo liso y una sombra suave.",
+  "before": {
+    "src": "cycles_amber_final.webp",
+    "label": "Cycles · Path Tracing"
+  },
+  "after": {
+    "src": "reblend_amber_final.webp",
+    "label": "Reblend · Photon Caustics"
+  },
+  "variants": [
+    {
+      "src": "cycles_amber_final.webp",
+      "label": "Cycles · ámbar"
+    },
+    {
+      "src": "reblend_amber_final.webp",
+      "label": "Reblend · ámbar"
+    },
+    {
+      "src": "reblend_water_final.webp",
+      "label": "Reblend · agua clara"
+    }
+  ],
+  "roi": {
+    "x": 0.0,
+    "y": 0.02,
+    "w": 0.55,
+    "h": 0.36,
+    "label": "abanico de cáustica en la tela"
+  },
+  "metrics": [
+    [
+      "Escena",
+      "botella acostada, entera, con etiqueta"
+    ],
+    [
+      "Vidrio",
+      "IOR 1.45 · Transmission 1"
+    ],
+    [
+      "Líquido",
+      "ámbar original · agua clara en la variante"
+    ],
+    [
+      "Luz clave",
+      "point 7000 W detrás/arriba · radio 0.02"
+    ],
+    [
+      "Relleno",
+      "area frontal 700 W + 240 W"
+    ],
+    [
+      "Fondo",
+      "tela oscura a 20 unidades"
+    ],
+    [
+      "Cámara",
+      "46 mm · f/8 · altura 3.6"
+    ],
+    [
+      "Resolución",
+      "900 × 1200"
+    ],
+    [
+      "Samples",
+      "96 · denoise"
+    ],
+    [
+      "Color",
+      "AgX · Medium High Contrast"
+    ],
+    [
+      "Cycles",
+      "12,7 s · RTX 3060"
+    ],
+    [
+      "Reblend ámbar",
+      "86,5 s · RTX 3060"
+    ],
+    [
+      "Reblend agua",
+      "90,0 s · RTX 3060"
+    ],
+    [
+      "Photons",
+      "densidad 16 (máx.) · Strength 24 (agua) / 12 (ámbar)"
+    ]
+  ],
+  "notes": [
+    "La botella se acostó con el eje horizontal y la etiqueta hacia cámara; se apoya sobre el piso por cálculo de bounding box.",
+    "Se conservan etiqueta, tapa, líquido y botella completa. Solo se ocultaron helpers (Plane.004, boolean_oculto, bottle_inner, v20_cavity).",
+    "La luz clave está detrás y arriba de la botella: así la cáustica se proyecta hacia la cámara, sobre el piso, y el abanico sube por la tela del fondo.",
+    "La variante con agua clara (IOR 1.33) muestra el máximo de cáustica; la versión ámbar es la del producto y tiñe el patrón de cálido.",
+    "Comparación no equivalente en tiempo: Cycles 12,7 s contra 86,5 s de Reblend. Cycles no genera el patrón ni con 96 samples.",
+    "Test en memoria: no se guardó ningún .blend. blossom_test.blend conserva SHA 7F7A8548…"
+  ],
+  "verdict": "Reblend sí compite con la botella: el abanico de la tela y las estrías del piso son cáustica real, no un glow. La versión ámbar mantiene legible la etiqueta y el vidrio; el agua clara es la que más separa el patrón del fondo."
+}

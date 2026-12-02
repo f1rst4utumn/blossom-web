@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>El Reino de Reblend — Mapa de misiones</title>
+<meta name="description" content="Un mapa de fantasía para aprender Reblend 2.0: 32 misiones, 6 reinos y una ruta de 12 etapas. Build 0.1.203.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="intro-active">
+<div class="desk" aria-hidden="true"></div>
+<div id="map" aria-label="Mapa del Reino de Reblend"></div>
+<div class="paper-grain" aria-hidden="true"></div>
+<div class="map-vignette" aria-hidden="true"></div>
+<div id="svg-source" aria-hidden="true"></div>
+
+<header class="hud">
+  <button class="crest" id="brandBtn" aria-label="Centrar el mapa">
+    <span class="crest__letter">R</span>
+    <span class="crest__dots"></span>
+  </button>
+  <div class="hud__title">
+    <span>Crónica de la build 0.1.203 · Blender 5.3</span>
+    <b>El Reino de Reblend</b>
+  </div>
+  <nav class="hud__nav" aria-label="Navegación">
+    <button data-action="diario"><span>Diario</span><i>32</i></button>
+    <button data-action="route"><span>Ruta</span><i>12</i></button>
+    <button data-action="search"><span>Buscar</span><i>/</i></button>
+    <button data-action="fuentes" class="hud__round" aria-label="Fuentes y ayuda">?</button>
+    <a class="hud__version" href="../guia-reblend/index.html" title="Volver al atlas cenital">v1 · Atlas</a>
+  </nav>
+</header>
+
+<aside class="legend" aria-label="Reinos">
+  <div class="legend__tape" aria-hidden="true"></div>
+  <h3>Reinos del mapa</h3>
+  <div id="legendList"></div>
+  <button class="legend__all" id="legendAll">Ver todo el reino</button>
+</aside>
+
+<div class="rank" aria-label="Progreso">
+  <span class="rank__num" id="rankNumeral">I</span>
+  <div class="rank__body">
+    <b id="rankName">Aprendiz</b>
+    <span id="rankText">0 / 32 misiones selladas</span>
+    <div class="rank__bar"><i id="rankFill"></i></div>
+  </div>
+</div>
+
+<div class="compass-ui">
+  <svg class="compass" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="36" fill="#efe1c2" stroke="#3a2a1b" stroke-width="1.4"/>
+    <circle cx="50" cy="50" r="28" fill="none" stroke="#8a6a48" stroke-width=".7" stroke-dasharray="1 4"/>
+    <path d="M50 12 L57 50 L50 88 L43 50 Z" fill="#9b3f2b" opacity=".9"/>
+    <path d="M12 50 L50 43 L88 50 L50 57 Z" fill="#3a2a1b" opacity=".75"/>
+    <circle cx="50" cy="50" r="3.5" fill="#efe1c2"/>
+    <text x="50" y="8" text-anchor="middle" class="cmpass">N</text>
+  </svg>
+  <div class="zoom">
+    <button data-zoom="in" aria-label="Acercar">+</button>
+    <button data-zoom="out" aria-label="Alejar">−</button>
+  </div>
+  <button class="home" id="homeBtn">Centrar</button>
+</div>
+
+<div class="routebar" id="routebar" hidden>
+  <span class="routebar__step" id="routeStep">Etapa 1 / 12</span>
+  <span class="routebar__ticks" id="routeTicks"></span>
+  <span class="routebar__title" id="routeTitle">El primer trazo</span>
+  <button id="routePrev" aria-label="Etapa anterior">←</button>
+  <button id="routeNext" aria-label="Etapa siguiente">→</button>
+  <button id="routeExit" aria-label="Salir de la ruta">✕</button>
+</div>
+
+<aside class="journal" id="journal" aria-hidden="true" aria-label="Diario de misión">
+  <div class="journal__ribbon" aria-hidden="true"></div>
+  <header class="journal__head">
+    <span id="journalKicker">Misión 00 / 32</span>
+    <span id="journalRegion">Puerto de los Cimientos</span>
+    <button id="journalClose" aria-label="Cerrar diario">✕</button>
+  </header>
+  <div class="journal__scroll" id="journalScroll"></div>
+  <footer class="journal__foot">
+    <button class="seal-btn" id="journalComplete">Sellar misión</button>
+    <button class="next-btn" id="journalNext">Siguiente →</button>
+  </footer>
+  <div class="stamp" id="journalStamp" aria-hidden="true">
+    <span>SELLADA</span>
+    <small>Gremio de la Luz</small>
+  </div>
+</aside>
+
+<div class="intro" id="intro">
+  <div class="intro__veil" aria-hidden="true"></div>
+  <div class="intro__scroll">
+    <div class="intro__seal" aria-hidden="true"><b>2.0</b><span>alpha</span></div>
+    <div class="intro__eyebrow">Crónica de la build 0.1.203</div>
+    <h1>El Reino<br><span>de Reblend</span></h1>
+    <p class="intro__lead">Un mapa de fantasía para aprender el motor espectral: <b>32 misiones</b>, <b>6 reinos</b> y una ruta de <b>12 etapas</b>. Cada misión abre una ficha real de la build, con sus ajustes, sus trampas y su botín.</p>
+    <div class="intro__cta">
+      <button class="btn btn--ink" id="enterBtn">Desenrollar el mapa <span>↘</span></button>
+      <button class="btn btn--line" id="routeBtn">Tomar la ruta del aprendiz</button>
+    </div>
+    <div class="intro__meta">
+      <span><b>32</b> misiones</span>
+      <span><b>6</b> reinos</span>
+      <span><b>12</b> etapas</span>
+      <span><b>77</b> lentes</span>
+    </div>
+    <div class="intro__quote">“Toda luz deja una huella; el oficio es saber leerla.”<em>— Cartógrafo Elio</em></div>
+  </div>
+  <div class="intro__corner">
+    Latitud 00.000 · Longitud 00.000<br>
+    Mar de los Espejos · 0–120 leguas<br>
+    Reblend 2.0 alpha / bridge 0.1.203
+  </div>
+</div>
+
+<div class="modal" id="diarioModal" role="dialog" aria-modal="true" aria-label="Diario de misiones">
+  <div class="modal__sheet modal__sheet--wide">
+    <header class="modal__head">
+      <div><span>Gremio de la Luz</span><h3>Diario de misiones</h3></div>
+      <button class="modal__close" data-close="diarioModal" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="ledger__filter">
+      <input id="diarioFilter" type="search" placeholder="Buscar por misión, nombre o mentor…" autocomplete="off" spellcheck="false">
+      <span id="diarioCount">32 misiones</span>
+    </div>
+    <div class="ledger" id="diarioList"></div>
+    <footer class="modal__foot">Las misiones selladas quedan marcadas en este navegador. <button class="linkish" id="resetQuest">Reiniciar crónicas</button></footer>
+  </div>
+</div>
+
+<div class="modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Buscar misiones">
+  <div class="modal__sheet modal__sheet--search">
+    <header class="modal__head">
+      <div><span>Índice del cartógrafo</span><h3>Buscar misión</h3></div>
+      <button class="modal__close" data-close="searchModal" aria-label="Cerrar">✕</button>
+    </header>
+    <input class="search__input" id="searchInput" type="search" placeholder="caústicas, vidrio, film, lente…" autocomplete="off" spellcheck="false">
+    <div class="search__results" id="searchResults"></div>
+    <footer class="modal__foot"><span>↑ ↓ mover</span><span>Enter abrir</span><span>Esc cerrar</span></footer>
+  </div>
+</div>
+
+<div class="modal" id="fuentesModal" role="dialog" aria-modal="true" aria-label="Fuentes y ayuda">
+  <div class="modal__sheet">
+    <header class="modal__head">
+      <div><span>Crónicas y créditos</span><h3>Las fuentes del reino</h3></div>
+      <button class="modal__close" data-close="fuentesModal" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="sources">
+      <p><b>El Reino de Reblend</b> es una guía local de estudio para <b>Reblend 2.0 alpha</b>, build <b>0.1.203</b> (30 nov 2026) sobre <b>Blender 5.3.0 Beta</b>. No está afiliada a Reblend ni a Blender.</p>
+      <p>El contenido surge de la <a href="https://reblend.app/guide/" target="_blank" rel="noopener">guía oficial</a>, de la lectura del add-on instalado y de una prueba de registro del motor <code>REBLEND</code> en background. Si la UI difiere, gana la UI.</p>
+      <h4>Fuentes</h4>
+      <ul>
+        <li><a href="https://reblend.app/guide/" target="_blank" rel="noopener">reblend.app/guide</a> — fuente primaria de ajustes y límites.</li>
+        <li><a href="https://leonidaltman.com/" target="_blank" rel="noopener">Leonid Altman</a> — creador de Reblend y Light Wrangler.</li>
+        <li><a href="https://www.youtube.com/watch?v=5vzvPZQRfIM" target="_blank" rel="noopener">Christopher 3D explora Reblend</a> — YouTube.</li>
+        <li><a href="https://discord.gg/qwWAQxK6gp" target="_blank" rel="noopener">Discord de Reblend</a> — reportes y escenas.</li>
+      </ul>
+      <h4>Imágenes</h4>
+      <p>Las ilustraciones de comparación vienen de <a href="https://reblend.app/gallery.html" target="_blank" rel="noopener">reblend.app</a> (guía y galería), usadas con crédito. Los thumbnails de lentes salen del ZIP del add-on. El reloj es de George Bigiakis. Los esquemas de rayos, espectro, lente y grano son dibujos explicativos, no renders.</p>
+      <h4>Atajos</h4>
+      <div class="keys">
+        <b>/</b><span>Buscar misiones</span>
+        <b>R</b><span>Iniciar la ruta</span>
+        <b>Esc</b><span>Cerrar diario o modal</span>
+        <b>← →</b><span>Misión anterior / siguiente</span>
+      </div>
+      <p class="sources__note">La versión cenital de esta guía sigue disponible en <a href="../guia-reblend/index.html">Atlas de luz · v1</a>.</p>
+    </div>
+  </div>
+</div>
+
+<section class="mobile-dock">
+  <span class="mobile-dock__eyebrow">Mapa de misiones</span>
+  <h2>El Reino de Reblend</h2>
+  <p>32 misiones en 6 reinos. Tocá un pin para abrir su ficha; el Diario las lista todas y la Ruta arma el descenso de 12 etapas.</p>
+  <div class="mobile-dock__regions" id="dockRegions"></div>
+  <div class="mobile-dock__progress" id="dockProgress">0 / 32 misiones selladas</div>
+  <div class="mobile-dock__actions">
+    <button class="btn btn--ink" data-action="diario">Abrir diario</button>
+    <button class="btn btn--line" data-action="route">Tomar la ruta</button>
+  </div>
+  <div class="mobile-dock__meta">Build 0.1.203 · Blender 5.3 · Reblend 2.0 alpha</div>
+</section>
+
+<div class="mobile-hint" aria-hidden="true">Arrastrá el mapa · tocá un pin · <b>Diario</b> para ver misiones</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/demos.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

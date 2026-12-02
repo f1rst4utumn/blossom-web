@@ -1,0 +1,111 @@
+{
+  "title": "Bajo clave · Hito 01",
+  "subtitle": "Botella acostada · líquido con nivel horizontal · 900 × 1200 · 96 spp · AgX Medium High Contrast",
+  "focus": "Fondo casi negro, botella mitad iluminada y un aro de luz en el borde; la cáustica cruza el piso. El líquido ahora tiene nivel horizontal real y el color pajizo del Hito 01.",
+  "before": {
+    "src": "cycles_final.webp",
+    "label": "Cycles · Path Tracing"
+  },
+  "after": {
+    "src": "reblend_hito_final.webp",
+    "label": "Reblend · Photon Caustics"
+  },
+  "variants": [
+    {
+      "src": "cycles_final.webp",
+      "label": "Cycles · Hito 01"
+    },
+    {
+      "src": "reblend_hito_final.webp",
+      "label": "Reblend · Hito 01"
+    },
+    {
+      "src": "reblend_old_final.webp",
+      "label": "Reblend · ámbar viejo"
+    }
+  ],
+  "roi": {
+    "x": 0.2,
+    "y": 0.24,
+    "w": 0.6,
+    "h": 0.46,
+    "label": "líquido y etiqueta"
+  },
+  "metrics": [
+    [
+      "Escena",
+      "botella acostada, etiqueta arriba"
+    ],
+    [
+      "Cámara",
+      "27 mm · 58° sobre la horizontal"
+    ],
+    [
+      "Clave",
+      "spot 6000 W · cono 40°"
+    ],
+    [
+      "Contraluz",
+      "spot 9000 W · cono 51°"
+    ],
+    [
+      "Relleno",
+      "area 260 W"
+    ],
+    [
+      "Piso",
+      "tela oscura · 0.035"
+    ],
+    [
+      "Líquido",
+      "Hito 01 · Base (1, 0.89, 0.58)"
+    ],
+    [
+      "Absorción",
+      "(1, 0.82, 0.46) · densidad 0.09"
+    ],
+    [
+      "Vaso",
+      "IOR 1.5 · transmisión 1"
+    ],
+    [
+      "Tapa",
+      "aluminio · metallic 0.90 · rough 0.30"
+    ],
+    [
+      "Resolución",
+      "900 × 1200 · 96 spp"
+    ],
+    [
+      "Color",
+      "AgX · Medium High Contrast"
+    ],
+    [
+      "Cycles",
+      "10,3 s · RTX 3060"
+    ],
+    [
+      "Reblend Hito",
+      "82,4 s · RTX 3060"
+    ],
+    [
+      "Reblend ámbar",
+      "82,6 s · RTX 3060"
+    ],
+    [
+      "Photons",
+      "densidad 16 (máx.) · Strength 20"
+    ]
+  ],
+  "notes": [
+    "La pose se corrigió: antes se reemplazaba la rotación original del controlador y la botella quedaba inclinada. Ahora se compone una base explícita (eje local Z→X, frente −Y→Z) y se apoya por bounding box.",
+    "El líquido se corta con un plano horizontal real: se copia la malla evaluada del GN y se intersecta con un cubo; el borde se redondea con un bevel de 0.06. El disco del GN era perpendicular al eje de la botella y al acostarla quedaba vertical: esa era la 'tapa' con más definición.",
+    "El material `liquido` original tenía Volume Absorption con Weight 0: el volumen no aportaba en Cycles. El nuevo usa Principled con transmisión + Volume Absorption (densidad 0.09) y Base Color pajizo.",
+    "No hay real shader ni OSL en los materiales: todo es Principled + texturas. Nada que sacar.",
+    "El Hito 01 real es un oriental ámbar (lavanda, miel, vainilla, tabaco) con líquido pajizo claro, no ámbar oscuro. La tapa real es aluminio cepillado; el material `tapa` tenía metallic 0.23 y ahora 0.90 / roughness 0.30.",
+    "Comparación no equivalente en tiempo: Cycles 10,3 s contra 82,4 s de Reblend.",
+    "La escena quedó guardada en `scene/versions/blossom_test.blend` a pedido; el candidato conserva SHA 7F7A8548… y el test limpio se recrea con `scripts/test_blend.ps1`.",
+    "La densidad de fotones tiene máximo 16 en Reblend; los valores 32 que se usaron antes se recortaban a 16. La ficha quedó corregida."
+  ],
+  "verdict": "La clave baja funciona: fondo casi negro, botella mitad iluminada, aro de luz en el borde y cáusticas que cruzan el piso. El líquido tiene nivel horizontal y color Hito; el ámbar viejo queda más profundo. Cycles no dibuja el aro ni la cáustica."
+}

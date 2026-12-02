@@ -1,0 +1,79 @@
+{
+  "title": "Color del líquido",
+  "subtitle": "Reblend 2.0 alpha · bridge 0.1.203 · Camera.001 frame 0",
+  "focus": "El cuerpo del líquido cambia con Volume Absorption. Base Color sólo tiñe la superficie y los bordes; por eso parece que sólo cambia la parte de arriba.",
+  "before": {
+    "src": "A_base_blue_vol_weight0.webp",
+    "label": "A · Base Color azul"
+  },
+  "after": {
+    "src": "B_volume_blue_weight1.webp",
+    "label": "B · Volume Absorption azul"
+  },
+  "variants": [
+    {
+      "src": "A_base_blue_vol_weight0.webp",
+      "label": "A · Base Color azul"
+    },
+    {
+      "src": "B_volume_blue_weight1.webp",
+      "label": "B · Volume Absorption azul"
+    },
+    {
+      "src": "C_volume_blue_weight0.webp",
+      "label": "C · Volumen azul (Weight 0)"
+    }
+  ],
+  "roi": {
+    "x": 0.46,
+    "y": 0.08,
+    "w": 0.54,
+    "h": 0.72,
+    "label": "cuerpo del líquido"
+  },
+  "metrics": [
+    [
+      "Motor",
+      "Reblend"
+    ],
+    [
+      "Cámara",
+      "Camera.001 · frame 0"
+    ],
+    [
+      "Resolución",
+      "480 × 640"
+    ],
+    [
+      "Samples",
+      "16 · denoise"
+    ],
+    [
+      "Color",
+      "Baryta"
+    ],
+    [
+      "Material",
+      "liquido · Principled + Volume Absorption"
+    ],
+    [
+      "Base Color",
+      "(1.00, 0.86, 0.55)"
+    ],
+    [
+      "Volume Color",
+      "(1.00, 0.70, 0.30) · Density 0.05"
+    ],
+    [
+      "Weight en Reblend",
+      "no existe"
+    ]
+  ],
+  "notes": [
+    "A: Base Color azul. La superficie y los bordes se tiñen, pero el cuerpo sigue ámbar porque el volumen conserva su color.",
+    "B: Volume Absorption azul. Todo el cuerpo cambia; la superficie queda clara.",
+    "C: volumen azul sin Weight. En Reblend el nodo no expone Weight, así que C coincide con B.",
+    "No es un problema de material slots: todos los polígonos evaluados de LIQUIDO usan el material liquido."
+  ],
+  "verdict": "Para cambiar el color real del líquido, editar Volume Absorption > Color y Density. Base Color queda para el reflejo de la superficie. Si se quiere un cambio uniforme, igualar ambos colores."
+}

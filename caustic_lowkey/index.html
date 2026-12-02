@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bajo clave · Hito 01 — revisión de renders</title>
+<style>
+  :root {
+    --ink: #e9f4ef; --mut: #8fa9a6; --tea: #63e8d4; --amber: #ffc06a;
+    --line: rgba(168,231,219,.18); --bg: #050b0e; --panel: #081318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+  header { padding: 26px 30px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; }
+  h1 { margin: 0; font-family: "Arial Black", sans-serif; font-size: 28px; letter-spacing: -.02em; }
+  header p { margin: 5px 0 0; font-family: Consolas, monospace; font-size: 10px; letter-spacing: .08em; color: var(--mut); text-transform: uppercase; }
+  .badge { align-self: center; border: 1px solid var(--line); padding: 8px 10px; font-family: Consolas, monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--tea); }
+  main { max-width: 1600px; margin: 0 auto; padding: 26px 30px 50px; }
+  .focus { border-left: 2px solid var(--amber); padding: 2px 0 2px 12px; margin: 0 0 22px; color: #d9e8e3; font-size: 14px; line-height: 1.5; max-width: 90ch; }
+  .focus b { color: var(--amber); font-weight: 600; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .75fr); gap: 24px; align-items: start; }
+  .viewer { border: 1px solid var(--line); background: #020708; }
+  .cmp { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; user-select: none; }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #020708; pointer-events: none; }
+  .cmp .after { clip-path: inset(0 0 0 50%); }
+  .cmp .line { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(233,244,239,.65); z-index: 3; pointer-events: none; }
+  .cmp input { position: absolute; left: 12px; right: 12px; bottom: 10px; width: calc(100% - 24px); z-index: 5; accent-color: var(--tea); cursor: ew-resize; }
+  .labs { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); font-family: Consolas, monospace; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+  .labs b { color: var(--ink); font-weight: 500; }
+  .thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding: 9px; border-top: 1px solid var(--line); }
+  .thumb { border: 1px solid var(--line); background: none; color: var(--mut); font-family: Consolas, monospace; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px; cursor: pointer; }
+  .thumb:hover { color: var(--ink); border-color: var(--tea); }
+  .thumb.is-on { color: #02100e; background: var(--tea); border-color: var(--tea); }
+  .side { display: flex; flex-direction: column; gap: 18px; }
+  .card { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; }
+  .card h2 { margin: 0 0 9px; font-family: Consolas, monospace; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--tea); font-weight: 500; }
+  .card p { margin: 0 0 7px; font-size: 12.5px; line-height: 1.45; color: #c3d5d0; }
+  .card p:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 5px 0; border-bottom: 1px solid rgba(168,231,219,.08); font-size: 11px; color: var(--mut); vertical-align: top; }
+  td:first-child { font-family: Consolas, monospace; font-size: 9px; color: var(--ink); width: 44%; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { border: 1px solid var(--line); background: none; color: var(--mut); font-family: Consolas, monospace; font-size: 8px; letter-spacing: .1em; text-transform: uppercase; padding: 7px 9px; cursor: pointer; }
+  .btn:hover { color: var(--ink); border-color: var(--tea); }
+  .roi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .roi figure { margin: 0; border: 1px solid var(--line); background: #020708; }
+  .roi canvas { display: block; width: 100%; height: auto; }
+  .roi figcaption { padding: 5px 6px; font-family: Consolas, monospace; font-size: 8px; letter-spacing: .06em; color: var(--mut); }
+  .verdict { margin-top: 22px; border: 1px solid rgba(255,192,106,.35); background: rgba(255,192,106,.05); padding: 13px 15px; font-size: 13px; line-height: 1.5; color: #f0dfbd; }
+  .verdict b { color: var(--amber); }
+  footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line); font-family: Consolas, monospace; font-size: 8px; letter-spacing: .08em; color: rgba(130,156,152,.65); }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    header { padding: 20px; }
+    main { padding: 18px; }
+    .cmp { aspect-ratio: auto; height: 62vh; }
+    .roi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Bajo clave · Hito 01</h1><p>Botella acostada · líquido con nivel horizontal · 900 × 1200 · 96 spp · AgX Medium High Contrast</p></div>
+  <div class="badge">Revisión local · sin guardar .blend</div>
+</header>
+<main>
+  <p class="focus" id="focus"></p>
+  <div class="roi" id="roiWrap"></div>
+  <div class="layout">
+    <section class="viewer">
+      <div class="cmp" id="cmp">
+        <img id="before" alt="Antes">
+        <img id="after" class="after" alt="Después">
+        <span class="line" id="line"></span>
+        <input id="range" type="range" min="0" max="100" value="50" aria-label="Comparar">
+      </div>
+      <div class="labs"><span><b>Izq.</b> <span id="labB"></span></span><span><b>Der.</b> <span id="labA"></span></span></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="card" style="border:0;border-top:1px solid var(--line);padding:9px 10px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn" id="diffBtn">Diferencia</button>
+        <button class="btn" id="resetBtn">Reiniciar</button>
+        <span style="font-family:Consolas,monospace;font-size:8px;color:var(--mut);align-self:center" id="fileInfo"></span>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="card"><h2>Ajustes</h2><table id="metrics"></table></div>
+      <div class="card"><h2>Lectura</h2><div id="notes"></div></div>
+      <div class="card"><h2>Qué mirar</h2><p id="focus2"></p></div>
+    </aside>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <footer>Generado por <code>scripts/make_render_review.py</code> · imágenes locales de esta carpeta · no se guardó ningún .blend.</footer>
+</main>
+<script>
+const D = {"title": "Bajo clave · Hito 01", "subtitle": "Botella acostada · líquido con nivel horizontal · 900 × 1200 · 96 spp · AgX Medium High Contrast", "focus": "Fondo casi negro, botella mitad iluminada y un aro de luz en el borde; la cáustica cruza el piso. El líquido ahora tiene nivel horizontal real y el color pajizo del Hito 01.", "before": {"src": "cycles_final.webp", "label": "Cycles · Path Tracing"}, "after": {"src": "reblend_hito_final.webp", "label": "Reblend · Photon Caustics"}, "variants": [{"src": "cycles_final.webp", "label": "Cycles · Hito 01"}, {"src": "reblend_hito_final.webp", "label": "Reblend · Hito 01"}, {"src": "reblend_old_final.webp", "label": "Reblend · ámbar viejo"}], "roi": {"x": 0.2, "y": 0.24, "w": 0.6, "h": 0.46, "label": "líquido y etiqueta"}, "metrics": [["Escena", "botella acostada, etiqueta arriba"], ["Cámara", "27 mm · 58° sobre la horizontal"], ["Clave", "spot 6000 W · cono 40°"], ["Contraluz", "spot 9000 W · cono 51°"], ["Relleno", "area 260 W"], ["Piso", "tela oscura · 0.035"], ["Líquido", "Hito 01 · Base (1, 0.89, 0.58)"], ["Absorción", "(1, 0.82, 0.46) · densidad 0.09"], ["Vaso", "IOR 1.5 · transmisión 1"], ["Tapa", "aluminio · metallic 0.90 · rough 0.30"], ["Resolución", "900 × 1200 · 96 spp"], ["Color", "AgX · Medium High Contrast"], ["Cycles", "10,3 s · RTX 3060"], ["Reblend Hito", "82,4 s · RTX 3060"], ["Reblend ámbar", "82,6 s · RTX 3060"], ["Photons", "densidad 16 (máx.) · Strength 20"]], "notes": ["La pose se corrigió: antes se reemplazaba la rotación original del controlador y la botella quedaba inclinada. Ahora se compone una base explícita (eje local Z→X, frente −Y→Z) y se apoya por bounding box.", "El líquido se corta con un plano horizontal real: se copia la malla evaluada del GN y se intersecta con un cubo; el borde se redondea con un bevel de 0.06. El disco del GN era perpendicular al eje de la botella y al acostarla quedaba vertical: esa era la 'tapa' con más definición.", "El material `liquido` original tenía Volume Absorption con Weight 0: el volumen no aportaba en Cycles. El nuevo usa Principled con transmisión + Volume Absorption (densidad 0.09) y Base Color pajizo.", "No hay real shader ni OSL en los materiales: todo es Principled + texturas. Nada que sacar.", "El Hito 01 real es un oriental ámbar (lavanda, miel, vainilla, tabaco) con líquido pajizo claro, no ámbar oscuro. La tapa real es aluminio cepillado; el material `tapa` tenía metallic 0.23 y ahora 0.90 / roughness 0.30.", "Comparación no equivalente en tiempo: Cycles 10,3 s contra 82,4 s de Reblend.", "La escena quedó guardada en `scene/versions/blossom_test.blend` a pedido; el candidato conserva SHA 7F7A8548… y el test limpio se recrea con `scripts/test_blend.ps1`.", "La densidad de fotones tiene máximo 16 en Reblend; los valores 32 que se usaron antes se recortaban a 16. La ficha quedó corregida."], "verdict": "La clave baja funciona: fondo casi negro, botella mitad iluminada, aro de luz en el borde y cáusticas que cruzan el piso. El líquido tiene nivel horizontal y color Hito; el ámbar viejo queda más profundo. Cycles no dibuja el aro ni la cáustica."};
+const q = (id) => document.getElementById(id);
+const before = q("before"), after = q("after"), range = q("range"), line = q("line");
+let diffOn = false;
+
+function fitLabels() {
+  q("labB").textContent = D.before.label || D.before.src;
+  q("labA").textContent = D.after.label || D.after.src;
+}
+function setClip() {
+  const v = Number(range.value);
+  after.style.clipPath = "inset(0 0 0 " + v + "%)";
+  line.style.left = v + "%";
+}
+function setBefore(v) {
+  before.src = v.src;
+  D.before = { src: v.src, label: v.label || v.src };
+  fitLabels();
+  diffOn = false;
+  q("after").src = D.after.src;
+  q("after").style.clipPath = "inset(0 0 0 50%)";
+  q("range").style.display = "";
+  q("line").style.display = "";
+  q("cmp").style.display = "";
+  q("fileInfo").textContent = v.src;
+  drawRoi();
+  setClip();
+}
+function initThumbs() {
+  const wrap = q("thumbs");
+  (D.variants || []).forEach((v, i) => {
+    const b = document.createElement("button");
+    b.className = "thumb" + (i === 0 ? " is-on" : "");
+    b.textContent = v.label || v.src;
+    b.addEventListener("click", () => {
+      [...wrap.children].forEach((x) => x.classList.remove("is-on"));
+      b.classList.add("is-on");
+      setBefore(v);
+    });
+    wrap.appendChild(b);
+  });
+}
+function initRoi() {
+  const wrap = q("roiWrap");
+  if (!D.roi) return;
+  const roi = D.roi;
+  const make = (src, label) => {
+    const fig = document.createElement("figure");
+    const cv = document.createElement("canvas");
+    const cap = document.createElement("figcaption");
+    cap.textContent = label + " · " + (roi.label || "detalle");
+    fig.appendChild(cv); fig.appendChild(cap); wrap.appendChild(fig);
+    const img = new Image();
+    img.onload = () => {
+      const sx = roi.x * img.width, sy = roi.y * img.height;
+      const sw = roi.w * img.width, sh = roi.h * img.height;
+      cv.width = Math.max(1, Math.round(sw));
+      cv.height = Math.max(1, Math.round(sh));
+      cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    };
+    img.src = src;
+  };
+  make(D.before.src, D.before.label || "Antes");
+  make(D.after.src, D.after.label || "Después");
+}
+function drawRoi() { q("roiWrap").innerHTML = ""; initRoi(); }
+function diff() {
+  const a = new Image(), b = new Image();
+  let left = 2;
+  const go = () => {
+    if (--left) return;
+    if (a.width !== b.width || a.height !== b.height) return;
+    const cv = document.createElement("canvas");
+    cv.width = a.width; cv.height = a.height;
+    const x = cv.getContext("2d");
+    x.drawImage(a, 0, 0); const da = x.getImageData(0, 0, cv.width, cv.height);
+    x.drawImage(b, 0, 0); const db = x.getImageData(0, 0, cv.width, cv.height);
+    const out = x.createImageData(cv.width, cv.height);
+    for (let i = 0; i < da.data.length; i += 4) {
+      out.data[i] = Math.min(255, Math.abs(da.data[i] - db.data[i]) * 4);
+      out.data[i+1] = Math.min(255, Math.abs(da.data[i+1] - db.data[i+1]) * 4);
+      out.data[i+2] = Math.min(255, Math.abs(da.data[i+2] - db.data[i+2]) * 4);
+      out.data[i+3] = 255;
+    }
+    x.putImageData(out, 0, 0);
+    const img = q("after");
+    img.src = cv.toDataURL();
+    img.style.clipPath = "inset(0 0 0 0%)";
+    q("range").style.display = "none";
+    q("line").style.display = "none";
+    q("cmp").style.display = "";
+    diffOn = true;
+  };
+  a.onload = go; b.onload = go;
+  a.src = D.before.src; b.src = D.after.src;
+}
+function init() {
+  q("focus").innerHTML = D.focus ? "<b>Foco:</b> " + D.focus : "";
+  q("focus2").textContent = D.focus || "Comparar las variantes y mirar el detalle marcado.";
+  q("labB").textContent = D.before.label || D.before.src;
+  q("labA").textContent = D.after.label || D.after.src;
+  before.src = D.before.src; after.src = D.after.src;
+  q("fileInfo").textContent = D.before.src;
+  range.addEventListener("input", () => { if (!diffOn) setClip(); });
+  q("resetBtn").addEventListener("click", () => {
+    diffOn = false; q("after").src = D.after.src; q("after").style.clipPath = "inset(0 0 0 50%)";
+    q("range").style.display = ""; q("line").style.display = "";
+    range.value = 50; setClip(); q("fileInfo").textContent = D.before.src;
+  });
+  q("diffBtn").addEventListener("click", diff);
+  q("metrics").innerHTML = (D.metrics || []).map(([k, v]) => "<tr><td>" + k + "</td><td>" + v + "</td></tr>").join("") || "<tr><td>—</td><td>—</td></tr>";
+  q("notes").innerHTML = (D.notes || []).map((n) => "<p>" + n + "</p>").join("") || "<p>—</p>";
+  q("verdict").innerHTML = D.verdict ? "<b>Veredicto:</b> " + D.verdict : "";
+  initThumbs(); initRoi(); setClip();
+}
+init();
+</script>
+</body>
+</html>

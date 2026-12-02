@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Atlas de luz — Reblend 2.0</title>
+<meta name="description" content="Guía interactiva de Reblend 2.0: luz espectral, caústicas, materiales, lentes reales y film. Un mapa cenital de conceptos para tu build.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="intro-active">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <header class="hud hud--top">
+    <button class="brand" id="brand" aria-label="Volver al mapa completo">
+      <b>R/B</b><span>Atlas de luz</span><i aria-hidden="true"></i>
+    </button>
+    <div class="hud__status">
+      <span class="live" aria-hidden="true"></span>
+      <span>Build <b id="hudBuild">0.1.203</b></span>
+      <span class="sep">/</span>
+      <span class="hide-md">Blender <b>5.3</b></span>
+      <span class="sep hide-md">/</span>
+      <span class="hide-md" id="hudCoords">X 000.0 · Y 000.0</span>
+    </div>
+    <div class="hud__actions">
+      <button class="hud-btn" data-action="search" aria-label="Buscar conceptos">
+        <span>Buscar</span><kbd>/</kbd>
+      </button>
+      <button class="hud-btn hud-btn--tour" data-action="tour" aria-label="Iniciar ruta guiada">
+        <span>Ruta guiada</span><span aria-hidden="true">↘</span>
+      </button>
+      <a class="hud-btn hud-btn--v2" href="../guia-reblend-v2/index.html" aria-label="Abrir la versión pergamino">v2 · Reino</a>
+      <button class="hud-btn hud-btn--icon" data-action="about" aria-label="Ayuda y fuentes">?</button>
+    </div>
+  </header>
+
+  <aside class="legend" id="legend" aria-label="Archipiélagos">
+    <div class="legend__head"><span>Archipiélagos</span><span id="legendCount">32</span></div>
+    <div class="legend__list" id="legendList"></div>
+    <button class="legend__all" id="legendAll">Ver todo el mar</button>
+  </aside>
+
+  <div class="depth" aria-hidden="true">
+    <span class="depth__label">Profundidad</span>
+    <div class="depth__track" id="depthTrack">
+      <div class="depth__mark" style="top:0%"><span>0</span></div>
+      <div class="depth__mark" style="top:25%"><span>30</span></div>
+      <div class="depth__mark" style="top:50%"><span>60</span></div>
+      <div class="depth__mark" style="top:75%"><span>90</span></div>
+      <div class="depth__mark" style="top:100%"><span>120 m</span></div>
+      <div class="depth__current" id="depthCurrent" style="top:0%" data-depth="0 m"></div>
+    </div>
+    <span class="depth__bottom">Reblend 2.0</span>
+  </div>
+
+  <main class="map" id="map" aria-label="Mapa de conceptos de Reblend">
+    <svg id="edges" aria-hidden="true"></svg>
+    <div id="nodes"></div>
+  </main>
+
+  <div class="hint" aria-hidden="true">
+    <span><b>Arrastrá</b> para navegar</span>
+    <span><b>Rueda</b> para acercar</span>
+    <span><b>Click</b> en una boya</span>
+  </div>
+
+  <div class="progress" id="progress">
+    <div><span id="progressText">0 / 32 sumergidos</span> <span style="float:right" id="progressPct">0%</span></div>
+    <div class="progress__bar"><div class="progress__fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="minimap" id="minimapWrap">
+    <div class="minimap__head"><span>Carta 1:200</span><span id="miniCoord">00.0 / 00.0</span></div>
+    <canvas id="minimap" width="380" height="232" aria-label="Minimapa de conceptos"></canvas>
+    <div class="minimap__foot"><span>N ↑</span><span>Reblend 2.0</span></div>
+  </div>
+</div>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-label="Ficha del concepto">
+  <div class="panel__head">
+    <span class="panel__ficha">FICHA <b id="panelFicha">00</b> / 32</span>
+    <span class="panel__cat" id="panelCat">Cimientos</span>
+    <button class="panel__close" id="panelClose" aria-label="Cerrar ficha">✕</button>
+  </div>
+  <div class="panel__scroll" id="panelScroll"></div>
+</aside>
+
+<div class="intro" id="intro">
+  <div class="intro__meta">
+    <span><i></i> Reblend 2.0 alpha / build 0.1.203</span>
+    <span>Blender 5.3.0 Beta · motor REBLEND</span>
+  </div>
+  <div class="intro__eyebrow">Carta batimétrica del motor</div>
+  <h1>
+    <span>Atlas</span>
+    <span class="out">de luz</span>
+    <span class="thin">32 conceptos · 6 archipiélagos</span>
+  </h1>
+  <div class="intro__row">
+    <div>
+      <p class="intro__desc">Una guía para orientarte en <b>Reblend 2.0</b>: qué método elegir, cómo se comporta la luz espectral, qué cambia en vidrio y líquido, y qué tocar primero. Sin orden obligatorio: el mapa es tuyo.</p>
+      <div class="intro__cta">
+        <button class="btn btn--solid" id="enterBtn">Descender al mapa <span class="arrow">↘</span></button>
+        <button class="btn btn--ghost" id="tourBtn">Ruta guiada · 12 paradas</button>
+      </div>
+      <div class="intro__stats">
+        <span><b>77</b>lentes reales</span>
+        <span><b>37</b>metales medidos</span>
+        <span><b>3</b>métodos de cáusticas</span>
+        <span><b>8</b>stocks de film</span>
+      </div>
+    </div>
+    <div class="intro__corner">
+      Latitud 00.000<br>
+      Longitud 00.000<br>
+      Superficie 0 m · Fondo 120 m
+    </div>
+  </div>
+</div>
+
+<div class="tourbar" id="tourbar" hidden>
+  <span>Parada <b id="tourStep">1 / 12</b></span>
+  <span class="tourbar__ticks" id="tourTicks"></span>
+  <span id="tourTitle">El mapa</span>
+  <button id="tourPrev" aria-label="Parada anterior">←</button>
+  <button id="tourNext" aria-label="Parada siguiente">→</button>
+  <button id="tourExit" aria-label="Salir de la ruta">✕</button>
+</div>
+
+<div class="modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Buscar conceptos">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h3>Índice de conceptos</h3>
+      <button class="modal__close" data-close="searchModal" aria-label="Cerrar">✕</button>
+    </div>
+    <input class="search__input" id="searchInput" type="search" placeholder="Escribí: caústicas, film, vidrio, lente…" autocomplete="off" spellcheck="false">
+    <div class="search__results" id="searchResults"></div>
+    <div class="modal__foot"><span>↑ ↓ mover</span><span>Enter abrir</span><span>Esc cerrar</span></div>
+  </div>
+</div>
+
+<div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-label="Ayuda y fuentes">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h3>Ayuda · fuentes · créditos</h3>
+      <button class="modal__close" data-close="aboutModal" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="about">
+      <h2>Atlas de luz</h2>
+      <p>Guía local de estudio para <strong>Reblend 2.0 alpha</strong>, build <code>0.1.203</code> (30 nov 2026) sobre <code>Blender 5.3.0 Beta</code>. No está afiliada a Reblend ni a Blender.</p>
+      <p>El contenido surge de la <a href="https://reblend.app/guide/" target="_blank" rel="noopener">guía oficial</a>, de la lectura del add-on instalado y de una prueba de registro del motor (<code>REBLEND</code>) en background. Cuando la UI y esta guía difieran, gana la UI.</p>
+      <h3>Atajos</h3>
+      <div class="keys">
+        <b>/</b><span>Buscar conceptos</span>
+        <b>R</b><span>Ruta guiada</span>
+        <b>?</b><span>Esta ventana</span>
+        <b>Esc</b><span>Cerrar ficha o modal</span>
+        <b>← →</b><span>Concepto anterior / siguiente</span>
+      </div>
+      <h3>Fuentes</h3>
+      <ul>
+        <li><a href="https://reblend.app/guide/" target="_blank" rel="noopener">reblend.app/guide</a> — fuente primaria de ajustes y límites.</li>
+        <li><a href="https://leonidaltman.com/" target="_blank" rel="noopener">Leonid Altman</a> — creador de Reblend y Light Wrangler.</li>
+        <li><a href="https://www.youtube.com/watch?v=5vzvPZQRfIM" target="_blank" rel="noopener">Christopher 3D explora Reblend</a> — video en YouTube.</li>
+        <li><a href="https://discord.gg/qwWAQxK6gp" target="_blank" rel="noopener">Discord de Reblend</a> — reportes y escenas.</li>
+      </ul>
+      <h3>Créditos de imágenes</h3>
+      <p>Imágenes de referencia: <a href="https://reblend.app/gallery.html" target="_blank" rel="noopener">reblend.app</a> (guía y galería), usadas en esta copia local con crédito. Thumbnails de lentes: ZIP del add-on. Reloj: George Bigiakis. Los esquemas de rayos, espectro, lente y grano son dibujos explicativos, no renders.</p>
+      <h3>Tu build</h3>
+      <p>App: <code>Reblend-2.0-alpha-windows</code> · bridge <code>0.1.203</code> · engine id <code>REBLEND</code>. La app comparte preferencias con tu Blender 5.3; el add-on requiere el add-on Cycles encendido y driver NVIDIA 580+ para GPU.</p>
+      <button class="about__reset" id="resetVisits">Reiniciar conceptos visitados</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/demos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
