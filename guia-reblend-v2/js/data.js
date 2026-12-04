@@ -626,27 +626,34 @@ window.ATLAS = {
       body: [
         "Es un node group, así que el archivo abre en cualquier Blender. Cycles y EEVEE, o un Blender sin el add-on, renderizan el Principled BSDF más cercano que tiene adentro, sin los extras. Los paneles siguen el layout de OpenPBR: Base, Specular, Transmission, Subsurface, Coat, Fuzz, Emission, Thin Film y Geometry.",
         "<strong>Base</strong>: Weight, Color con Measured Color, Metalness con Measured Metal y Diffuse Roughness. <strong>Specular</strong>: Weight, Color, Roughness, Anisotropy, IOR, Haze, Retroreflectivity y Diffraction. <strong>Transmission</strong>: Color, Depth, Scatter, Dispersion Scale, Abbe Number e Interior Medium.",
-        "El Depth de Transmission hace que el color se profundice con el espesor: un vidrio grueso se ve más oscuro que uno fino. Scatter da lechoso; necesita Depth > 0 y un Transmission Color más oscuro que blanco. Interior Medium llena el interior con Water, Rayleigh, Haze, Water Droplets o Ice Crystals."
+        "El Depth de Transmission hace que el color se profundice con el espesor: un vidrio grueso se ve más oscuro que uno fino. Scatter da lechoso; necesita Depth > 0 y un Transmission Color más oscuro que blanco. Interior Medium llena el interior con Water, Rayleigh, Haze, Water Droplets o Ice Crystals.",
+        "<strong>El Depth es una distancia, no un slider abstracto.</strong> Se mide en las unidades de la escena: es la distancia a la que la luz alcanza ese Color dentro del medio. En Blossom el líquido mide 7,36 unidades de alto y W2 usa Depth 5,0 (≈0,68 × altura); en un vaso de 5 cm el equivalente es 0,03–0,05 m. Copiar 0,05 en una botella de 10 unidades deja el líquido casi transparente; copiar 5,0 en un vaso de 5 cm lo vuelve casi opaco. Medí la altura del líquido y escalá el Depth con ella.",
+        "<strong>Receta W2 medida en Blossom:</strong> Reblend Surface; Base Color y Transmission Color <code>(1, 0.89, 0.58)</code>; Transmission Weight 1; Depth 5,0 para 7,36 unidades; Scatter <code>(0, 0, 0)</code>; Roughness 0; IOR 1,36. Sin Volume Absorption. El color del líquido va en Transmission Color + Depth; Base Color solo no alcanza y puede dejar el líquido lavado. Con Depth 0 el nodo tiñe en la superficie y el interior no aporta; en un líquido con volumen eso puede verse plano. Con Depth &gt; 0 el color aparece dentro y las partes gruesas se ven más profundas.",
+        "<strong>Caso Blossom (zigzag del hombro):</strong> el vidrio y el líquido se solapan. Sin Nested Dielectrics, Reblend refracta también las superficies ocultas y aparece una banda en zigzag en el hombro. No era la etiqueta, el tubo ni la malla: era la interfaz vidrio/líquido. Con Nested on y prioridades vidrio/tapa 1, líquido 0, la banda desaparece y el ámbar se mantiene. En Cycles no existen esas prioridades: el mismo archivo sigue con la banda. El render final va en Reblend."
       ],
       how: [
         "Con Reblend activo, el botón New crea el material con Reblend Surface conectado.",
         "En el shader editor: Add > Shader > Reblend Surface, o Reblend Surface Presets.",
         "Para convertir un Principled: Material Properties > Convert to Reblend Surface.",
         "Para volver: clic derecho en el nodo > Convert to Principled BSDF.",
-        "Revisá el reporte de conversión: algunos inputs no tienen equivalente exacto."
+        "Revisá el reporte de conversión: algunos inputs no tienen equivalente exacto.",
+        "Para un líquido: medí la altura y poné Depth ≈ 0,68 × altura.",
+        "Poné el color en Transmission Color, no solo en Base Color.",
+        "Si el líquido se ve blanco o lavado, subí Depth antes de tocar el color."
       ],
       settings: [
         ["Base", "—", "Color, Metalness, Diffuse Roughness."],
         ["Specular", "—", "Weight, IOR, Haze, Retro, Diffraction."],
         ["Transmission", "—", "Color, Depth, Scatter, Dispersion."],
+        ["Depth", "0.68 × altura", "Distancia en unidades de escena."],
         ["Coat", "—", "Roughness, IOR, Darkening."],
         ["Thin Film", "—", "Weight, Thickness µm, IOR."],
         ["Emission", "—", "Nits o Lumens."],
         ["Geometry", "—", "Opacity, Thin Walled, Normals."]
       ],
       yes: ["Vidrio, líquidos, gemas, piel, tela, barniz, producto.", "Querés colores/metales medidos y capas OpenPBR."],
-      no: ["No es obligatorio: Principled conserva el look de Cycles.", "No esperes que Cycles vea las capas extra; sólo el Principled interno."],
-      recipe: "Para un vaso con líquido: Reblend Surface en el vidrio (Transmission Weight 1, IOR 1.5) y en el líquido (Transmission Color ámbar, Depth 0.05, IOR 1.33). Después activá Nested Dielectrics.",
+      no: ["No es obligatorio: Principled conserva el look de Cycles.", "No esperes que Cycles vea las capas extra; sólo el Principled interno.", "No copies un Depth de otra escala sin multiplicarlo por la altura del líquido.", "No pongas el color del líquido sólo en Base Color."],
+      recipe: "Para un vaso de 5 cm: Reblend Surface en el vidrio (Transmission Weight 1, IOR 1.5) y en el líquido (Transmission Color ámbar, Depth 0.03–0.05, IOR 1.33). Para una botella de 10 unidades: Depth 5–7. Regla medida: Depth ≈ 0.68 × altura del líquido. Después activá Nested Dielectrics con vidrio 1 / líquido 0.",
       images: [{
         src: "assets/img/surface-layers.webp", caption: "Coat, Fuzz, Thin Film y Subsurface en el mismo nodo. Imagen: reblend.app."
       }],
@@ -724,12 +731,17 @@ window.ATLAS = {
       body: [
         "<strong>Automatic Priorities</strong> está on por defecto en Render Properties > Light Paths > Nested Dielectrics. Los objetos de vidrio y líquido que se superponen reciben una prioridad por tamaño: el más chico gana. Una pared de vaso, un cubo de hielo o una burbuja vencen al líquido que los rodea.",
         "Para control manual: Object Properties > Shading > Nested Dielectrics > Priority, de 0 a 64. Donde dos objetos se superponen, el de mayor prioridad llena el solapamiento; las superficies del otro se ignoran adentro. Cualquier prioridad arriba de 0 gana sobre las automáticas. Con Automatic off, sólo participan los objetos con prioridad > 0.",
-        "Modelá el líquido un poco <strong>dentro</strong> del vidrio: un gap se renderiza como una capa fina de aire. El color del líquido va en Transmission Color + Depth de Reblend Surface, o en un Volume Absorption, no en el color del Glass BSDF; si no, el color viene de la superficie y no se profundiza con el espesor."
+        "Modelá el líquido un poco <strong>dentro</strong> del vidrio: un gap se renderiza como una capa fina de aire. El color del líquido va en Transmission Color + Depth de Reblend Surface, o en un Volume Absorption, no en el color del Glass BSDF; si no, el color viene de la superficie y no se profundiza con el espesor.",
+        "<strong>Caso botella (Blossom):</strong> el líquido se modela 1–2 mm dentro del vidrio. El automático por tamaño funciona en un vaso, pero en una botella grande el líquido puede ganar donde no debe. Para una botella de perfume: Automatic on, BOTELLA y TAPA Priority 1, LIQUIDO 0. La pared de vidrio llena el solapamiento y la superficie del líquido que queda dentro del vidrio se ignora. Sin eso, la interfaz oculta se refracta dos veces y aparece una banda en zigzag en el hombro.",
+        "<strong>Test de control:</strong> renderizá el mismo frame con Automatic off y prioridades 0; el zigzag debe volver. Si no vuelve, el problema no es Nested. Con vidrio/tapa 1 y líquido 0 debe limpiarse. Es la forma de demostrar que el fix es la interfaz y no el azar.",
+        "<strong>Depth del líquido:</strong> para que el color no se lave, usá Transmission Color + Depth ≈ 0,68 × altura del líquido. En Blossom: 5,0 para 7,36 unidades. El Depth es una distancia de la escena, no un porcentaje."
       ],
       how: [
         "Dejá Automatic Priorities on para empezar.",
         "Modelá el líquido solapando levemente el vidrio.",
         "Si algo se ve mal, asigná Priority manual al vidrio/hielo.",
+        "En una botella: vidrio/tapa 1, líquido 0.",
+        "Hacé un render de control con prioridades 0 para confirmar el fix.",
         "Poné el color en Transmission Color/Depth, no en Glass Color.",
         "Probá con el whiskey de la guía como referencia."
       ],
@@ -737,12 +749,15 @@ window.ATLAS = {
         ["Automatic Priorities", "On", "Prioridad por tamaño."],
         ["Priority", "0", "0–64; >0 gana sobre automáticas."],
         ["Automatic off", "—", "Sólo prioridad > 0."],
-        ["Líquido", "Overlap", "Un gap = capa de aire."],
+        ["Botella / tapa", "1", "Ganan el solapamiento."],
+        ["Líquido priority", "0", "Cede la prioridad."],
+        ["Líquido overlap", "1–2 mm", "Un gap = capa de aire."],
+        ["Depth", "0.68 × altura", "Distancia de la escena."],
         ["Color", "Transmission Depth", "No Glass Color."]
       ],
       yes: ["Vaso con líquido, hielo en agua, burbujas.", "Dos dieléctricos que se tocan."],
-      no: ["No aplica en Cycles: las prioridades son sólo de Reblend.", "No dejes un gap de aire si querés contacto óptico."],
-      recipe: "Para un vaso con whisky: vidrio Priority 0 automático, líquido solapando 1–2 mm, hielo Priority 10. Color del whisky en Transmission Color ámbar con Depth 0.04.",
+      no: ["No aplica en Cycles: las prioridades son sólo de Reblend.", "No dejes un gap de aire si querés contacto óptico.", "No uses prioridades automáticas si el líquido es más chico que el vidrio: puede ganar.", "No pongas el color del líquido sólo en Glass Color."],
+      recipe: "Para una botella: vidrio/tapa Priority 1, líquido 0, Automatic on, líquido solapando 1–2 mm. Depth del líquido ≈ 0.68 × altura (Blossom: 5.0 para 7.36 u). Hacé un control con prioridades 0: el zigzag debe volver.",
       images: [{
         before: "assets/img/whiskey-off.webp", after: "assets/img/whiskey-on.webp",
         labelA: "Sin prioridades", labelB: "Con prioridades",
@@ -1001,7 +1016,7 @@ window.ATLAS = {
       tagline: "Cuatro escenas, cuatro caminos.",
       lead: "Estas recetas no son magia: son puntos de partida para decidir método, materiales y cámara sin recorrer todo el atlas.",
       body: [
-        "<strong>Botella con líquido y etiqueta.</strong> Reblend Surface en vidrio y líquido; Nested Dielectrics on; etiqueta con Reblend Paper; Photon Caustics on si querés la cáustica en la mesa; Baryta; lente 50–85 mm. Si la etiqueta se ve a través del líquido, revisá Nested + Transmission Depth antes de tocar la geometría.",
+        "<strong>Botella con líquido y etiqueta.</strong> Reblend Surface en vidrio y líquido; Nested Dielectrics on; etiqueta con Reblend Paper; Photon Caustics on si querés la cáustica en la mesa; Baryta; lente 50–85 mm. Si la etiqueta se ve a través del líquido, revisá Nested + Transmission Depth antes de tocar la geometría: Depth ≈ 0.68 × altura del líquido y prioridades vidrio/tapa 1, líquido 0.",
         "<strong>Joyería.</strong> Reblend Surface con Measured Metal y Dispersion Scale 1/Abbe 20; luces chicas y brillantes; Photon Caustics; lente macro; film 35 mm o digital full frame. Para el fuego del diamante, el ángulo importa más que el sample count.",
         "<strong>Interior con luz rebotada.</strong> Path Tracing + Path Guiding; luz de ventana chica; samples 128 de training; comparar a igual tiempo. Si hay una cáustica directa, Photon Caustics en vez de guiding.",
         "<strong>Producto con lente real.</strong> Lente Modern 50–100 mm, f/2.8–f/5.6, Condition Clean, CA suave, Film VISION3 250D o digital, Baryta. El flare se decide después del render en Camera Effects."
